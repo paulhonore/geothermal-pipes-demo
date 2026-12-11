@@ -1,5 +1,7 @@
 # Straight, U- and S-shaped pipes in a geothermal storage: live demo and code
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25104878.svg)](https://doi.org/10.5281/zenodo.25104878)
+
 **Live demo: https://paulhonore.github.io/geothermal-pipes-demo/**
 
 Does the layout of the heat exchanger pipes change how much heat a geothermal storage can take up? The page compares straight, U-shaped and S-shaped pipes of equal total length, diameter and pumping power. You choose two layouts, plan one week of charging, waiting and discharging, and watch the temperature field, the stored heat and the outlet temperature. The report can be read inside the page and as [PDF](report/pipe_structures.pdf).
@@ -124,7 +126,7 @@ Use **Cite this repository** on this page, generated from
 
 ## Cite
 
-See [CITATION.cff](CITATION.cff). Takam, P. H. (2026). *Geothermal storage: impact of the pipe layout on the stored energy. Interactive demo and code*. https://paulhonore.github.io/geothermal-pipes-demo/
+See [CITATION.cff](CITATION.cff). Takam, P. H. (2026). *Geothermal storage: impact of the pipe layout on the stored energy. Interactive demo and code*. https://paulhonore.github.io/geothermal-pipes-demo/ https://doi.org/10.5281/zenodo.25104878
 
 ## License
 

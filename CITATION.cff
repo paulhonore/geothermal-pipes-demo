@@ -8,6 +8,8 @@ authors:
     given-names: Paul Honore
     orcid: "https://orcid.org/0000-0002-1807-0088"
 license: CC-BY-4.0
+doi: "10.5281/zenodo.25104878"
+version: "1.0.0"
 comment: "The MATLAB code in code/ is released under the MIT License."
 repository-code: "https://github.com/paulhonore/geothermal-pipes-demo"
 url: "https://paulhonore.github.io/geothermal-pipes-demo/"
