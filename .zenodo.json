@@ -1,0 +1,26 @@
+{
+  "title": "Geothermal storage: impact of the pipe layout on the stored energy. Interactive demo",
+  "upload_type": "software",
+  "description": "Interactive demo comparing straight, U-shaped and S-shaped heat exchanger pipes in a geothermal energy storage. The research code is not part of this repository.",
+  "creators": [
+    {
+      "name": "Takam, Paul Honore",
+      "orcid": "0000-0002-1807-0088"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": [
+    "geothermal energy storage",
+    "heat exchanger pipes",
+    "finite volume method",
+    "numerical simulation"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://paulhonore.github.io/geothermal-pipes-demo/",
+      "relation": "isIdenticalTo",
+      "scheme": "url"
+    }
+  ]
+}
