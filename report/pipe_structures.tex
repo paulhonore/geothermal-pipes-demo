@@ -1,0 +1,343 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,graphicx,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[section]{placeins}
+\usepackage{caption}
+\captionsetup[table]{skip=5pt}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\newcommand{\runin}[1]{\par\medskip\noindent\textbf{#1.}\quad}
+\newcommand{\Qin}{Q^{I}}
+\newcommand{\Qo}{Q^{O}}
+\newcommand{\Qg}{Q_{G}}
+\newcommand{\mA}{\mathbf A}
+\newcommand{\mB}{\mathbf B}
+\newcommand{\mD}{\mathbf D}
+\newcommand{\mC}{\mathbf C_O}
+\newcommand{\mAoff}{\mathbf A_{\rm off}}
+
+\title{Straight, U- and S-Shaped Pipes in a Geothermal Storage:\\
+A Numerical Comparison}
+\author{Paul Honore Takam\\[2pt]
+\normalsize ORCID:
+\href{https://orcid.org/0000-0002-1807-0088}{0000-0002-1807-0088}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the effect of the layout of the heat exchanger pipes on the amount of
+thermal energy which can be stored in a geothermal energy storage. Straight pipes
+connected in parallel, a U-shaped pipe and S-shaped (serpentine) pipes are
+described in one finite volume framework, and one week of operation is simulated.
+At equal total pipe length, pipe diameter and pumping power, straight parallel
+pipes store the most heat. A U or S pipe which turns at the side walls only ties
+with them during charging, and in a daily cycle of charging and discharging the U
+and S layouts store $3$--$17\,\%$ less. Pipes connected in series require much
+more pumping power if they carry the same flow as parallel pipes.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Thermal energy storages decouple the production of heat from its use and are an
+important component of heating systems with renewable energy
+sources~\cite{guelpa2019thermal}. In a geothermal storage the temperature of the
+soil is raised and lowered by a fluid moving in heat exchanger
+pipes~\cite{florides2007}. The input--output behavior of a storage with
+horizontal straight pipes was studied in
+\cite{TakamWunderlichPamen2023,takam2025energies}, a reduced-order model for
+optimal control was derived in~\cite{TakamWunderlich_redu2024}, and the long-term
+behavior of a storage and its surroundings was simulated
+in~\cite{bahr2022efficient}. Other pipe layouts were compared for boreholes with U
+pipes~\cite{zeng2003} and for horizontal exchangers~\cite{selamat2016}, under
+geometries and criteria which differ from ours.
+
+We extend the model of \cite{TakamWunderlichPamen2023,takam2025energies} to
+U-shaped and S-shaped pipes and compare the layouts at equal total pipe length,
+diameter and pumping power. Section~\ref{sec:model} introduces the model,
+Section~\ref{sec:method} the system matrices and
+Section~\ref{sec:structures} the pipe structures. The numerical comparison is
+given in Section~\ref{sec:matched}, the position of the bends in
+Section~\ref{sec:corners} and further layouts in Section~\ref{sec:week}.
+
+\section{Mathematical model of the geothermal storage}\label{sec:model}
+\subsection{Storage and pipe structures}
+The storage is a slab of length $l_x=10$\,m, height $l_y=1$\,m and depth
+$l_z=10$\,m. The temperature $Q(t,x,y)$ is assumed to be constant in the depth
+direction, so that the vertical cross section $(0,l_x)\times(0,l_y)$ describes
+the storage~\cite{TakamWunderlichPamen2023,takam2025energies}. A pipe is a
+channel of width $d_P=2$\,cm in this cross section. Its center line is a polygon
+of horizontal \emph{legs} and short vertical pieces. We compare
+(Figure~\ref{fig:layouts}) \emph{straight pipes}, that is,
+$n_P\in\{1,2,3,5\}$ legs connected in parallel, each with its own inlet and
+outlet; a \emph{U pipe}, which consists of two legs in series at the heights
+$0.75$ and $0.25$\,m; and \emph{S pipes} with three to six legs in series. The
+leg heights are the same for parallel and series layouts with the same number of
+legs, namely $\{0.5\}$, $\{0.75,0.25\}$, $\{0.8,0.5,0.2\}$ and
+$\{0.9,0.7,0.5,0.3,0.1\}$\,m. Straight pipes run from wall to wall. The U and S
+pipes turn \emph{before} they reach a side wall: their vertical pieces lie at
+$x=\delta$ and $x=l_x-\delta$ with the corner distance $\delta=1.5$\,m. Since the
+side walls are insulated, a bend at a wall concentrates heat there and the soil
+next to it saturates early.
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{figures/layouts.png}
+\caption{Pipe structures in the storage: (a) three straight pipes in parallel,
+(b) U pipe, (c) S pipe with five legs. The triangles show the direction of the
+flow.}
+\label{fig:layouts}
+\end{figure}
+
+\subsection{Heat equation and operating modes}
+In the soil ($M$) and in the water ($F$) the temperature
+satisfies~\cite{TakamWunderlichPamen2023}
+\begin{equation}
+\rho_M c_M\,\partial_t Q=\nabla\cdot(\kappa_M\nabla Q),\qquad
+\rho_F c_F\,\bigl(\partial_t Q+v(t)\,\boldsymbol\tau\cdot\nabla Q\bigr)
+=\nabla\cdot(\kappa_F\nabla Q),
+\end{equation}
+where $\boldsymbol\tau(x,y)$ is the unit tangent of the pipe center line and
+$v(t)\in\{0,v\}$ is the flow speed. The temperature and the normal heat flux are
+continuous at the pipe walls. The top and the sides are insulated, and at the
+bottom $\kappa\,\partial_nQ=\lambda_G(\Qg-Q)$ holds with the underground
+temperature $\Qg$. At the inlet the water has the temperature $\Qin(t)$. We
+consider three operating modes:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+mode & pump & inlet temperature\\
+\midrule
+charging & on & $\Qin=40\,^\circ$C\\
+waiting & off & --\\
+discharging & on & $\Qin=\Qo-\Delta T$ with $\Delta T=P_{D}/\dot mc_F$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\Qo$ is the mean outlet temperature, $\dot mc_F$ the heat capacity rate of
+the flow in all pipes and $P_{D}=25$\,kW. During \emph{discharging} heat is taken
+out of the storage: the water leaves the pipes warm, gives up the power $P_D$ and
+returns colder by $\Delta T$. We take the constant heat rate $P_D=25$\,kW, which
+corresponds to a temperature drop of $\Delta T=3$\,K at the flow rate of a single
+pipe. A discharging step is replaced by a waiting step if the inlet temperature
+would be negative. Fixing the power rather than the temperature drop ensures that
+the same power is taken from every layout, and hence the same energy as long as no
+discharging step has to be replaced.
+
+\subsection{Comparison at the same speed and at the same flow}
+Pipes connected in series form a single path. We therefore consider two cases.
+At the \emph{same speed} the water moves with $v=0.01$\,m/s in every pipe, so
+that a series pipe carries $1/n$ of the flow of $n$ parallel pipes. At the
+\emph{same flow} the series pipe carries the total flow of the $n$ parallel pipes
+and the water moves with the speed $nv$.
+
+\section{Discretization of the heat equation}\label{sec:method}
+The cross section is covered by $n_x\times n_y$ rectangles. The rows have the
+height $h=d_P/2=1$\,cm, so that a leg is two rows high. The columns are $10$\,cm
+wide, except at $x=\delta$ and $x=l_x-\delta$, where two columns of width $1$\,cm
+contain the vertical pieces. All layouts use the same grid with $n=10\,800$
+cells, numbered column by column.
+
+With the heat capacity per meter depth $M_k=(\rho c)_k\,\Delta x_i\,\Delta y_j$
+the finite volume method~\cite{patankar1980,leveque2002} yields for every cell the
+heat balance
+\begin{equation}\label{eq:cell}
+M_k\dot Q_k=\sum_{m\in\mathcal N(k)}G_{km}(Q_m-Q_k)+G_k^{B}(\Qg-Q_k)
++\chi(t)\,W\,(Q_{p(k)}-Q_k).
+\end{equation}
+The conduction between neighboring cells is that of two half cells in
+series~\cite{patankar1980}. For horizontal and vertical neighbors, respectively,
+this gives
+\begin{equation}
+G_{km}=\frac{\Delta y_j}{\frac{\Delta x_k}{2\kappa_k}+\frac{\Delta x_m}{2\kappa_m}},
+\qquad
+G_{km}=\frac{\Delta x_i}{\frac{\Delta y_k}{2\kappa_k}+\frac{\Delta y_m}{2\kappa_m}},
+\qquad
+G^B_k=\frac{\Delta x_i}{\frac1{\lambda_G}+\frac{\Delta y_1}{2\kappa_k}},
+\end{equation}
+where $G^B_k$ appears in the bottom row only. The last term of~\eqref{eq:cell} is
+present in water cells while the pump runs ($\chi=1$). It is the first-order
+upwind flux~\cite{leveque2002}, where $p(k)$ is the cell from which the cell $k$
+receives its water and $W=\rho_Fc_F\,v\,h$. For an inlet cell $Q_{p(k)}$ is
+replaced by $\Qin$.
+
+A pipe which is two cells wide consists of two \emph{lanes}. A lane is the
+ordered list $(k_1,k_2,\dots,k_L)$ of the cells which the water passes from the
+inlet to the outlet, so that $p(k_s)=k_{s-1}$. Both lanes carry the same flow.
+Hence neither a stream function nor a special treatment of the corners is needed,
+and only these lists differ between the pipe structures.
+
+Let $\mathbf M=\operatorname{diag}(M_k)$, let $\mathbf K$ be the symmetric
+conduction matrix including the bottom ($K_{km}=G_{km}$,
+$K_{kk}=-\sum_mG_{km}-G^B_k$), and let $\mathbf N$ be the convection matrix with
+the entries
+\begin{equation}\label{eq:N}
+N_{k_sk_s}=-W\quad(s=1,\dots,L),\qquad N_{k_sk_{s-1}}=+W\quad(s=2,\dots,L)
+\end{equation}
+for every lane; all other entries are zero. With
+$\mathbf w=W\sum_{\text{lanes}}e_{k_1}$ and $\mathbf g=(G^B_k)_k$ the
+semi-discrete model reads
+\begin{equation}\label{eq:lti}
+\dot Q=\begin{cases}
+\mA\,Q+\mB\,\Qin+\mD\,\Qg & \text{pump on},\\
+\mAoff\,Q+\mD\,\Qg & \text{pump off},
+\end{cases}\qquad
+\begin{aligned}
+\mA&=\mathbf M^{-1}(\mathbf K+\mathbf N), &\mAoff&=\mathbf M^{-1}\mathbf K,\\
+\mB&=\mathbf M^{-1}\mathbf w, &\mD&=\mathbf M^{-1}\mathbf g.
+\end{aligned}
+\end{equation}
+The outlet temperature is the output $\Qo=\mC Q$, the mean over the last cells of
+all lanes. During discharging $\Qin=\mC Q-\Delta T$, which gives
+\begin{equation}
+\dot Q=(\mA+\mB\,\mC)\,Q-\mB\,\Delta T+\mD\,\Qg .
+\end{equation}
+The system is discretized in time by the implicit Euler method.
+
+\section{Pipe structures and their system matrices}\label{sec:structures}
+Figure~\ref{fig:matrix} shows three structures on a grid of $6\times5$ cells with
+pipes which are one cell wide (cells numbered upwards, column by column;
+$n_y=5$). The conduction entries (gray) are those of the five-point stencil. The
+flow adds entries (red) in row $k_s$ and column $k_{s-1}$. The offset
+$k_s-k_{s-1}$ is $+n_y$ for a leg to the right, $-n_y$ for a leg to the left and
+$-1$ for a piece going down.
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{figures/matrix.png}
+\caption{Small example: cell numbers, water path and pattern of $\mA$.}
+\label{fig:matrix}
+\end{figure}
+
+\runin{Straight pipes in parallel}
+The lanes are rows of cells, for instance $(4,9,14,19,24,29)$ and
+$(2,7,12,17,22,27)$. All entries of $\mathbf N$ below the diagonal have the offset
+$n_y$, and the pipes are coupled only through conduction. For $n_P$ pipes it holds
+$\dot mc_F=2n_PWl_z$.
+
+\runin{U pipe}
+The water moves to the right in the upper leg up to $x=l_x-\delta$, then downwards
+and back in the lower leg. In the example with one lane
+\begin{equation*}
+\text{lane}=(4,9,14,19,24,29,\;28,\;27,22,17,12,7,2),
+\end{equation*}
+and $\dot mc_F=2Wl_z$ at the same speed, half the value of two straight pipes.
+
+\runin{S pipe}
+For $n$ legs the pattern of the U pipe is repeated, with bends alternately at
+$x=l_x-\delta$ and at $x=\delta$. In the example with three legs
+\begin{equation*}
+\text{lane}=(5,10,\dots,30,\;29,\;28,23,\dots,3,\;2,\;1,6,\dots,26).
+\end{equation*}
+The pipe length, and with it the residence time of the water in the storage, grows
+with $n$.
+
+\section{Numerical comparison}\label{sec:matched}
+For a fair comparison we use the same total pipe length $L$, the same diameter
+$d_P$ and the same pumping power. For laminar flow the pumping power is
+proportional to $Lv^2$, so that equal length and equal water speed $v=0.01$\,m/s
+give equal pumping power, where losses in the bends are neglected. The bends of
+the U and S pipes are placed such that the length matches. Two or three U pipes
+lie in layers above each other. Their legs, and those of the S pipes with four and
+six legs, are located at $\{0.87,0.62,0.38,0.13\}$ and
+$\{0.92,0.75,0.58,0.42,0.25,0.08\}$\,m. All simulations start at $10\,^\circ$C.
+The results are listed in Table~\ref{tab:matched}.
+\begin{table}[htbp]
+\centering
+\caption{Equal length: corner distance [m], pumping power relative to one straight
+pipe, heat capacity rate [kW/K] and heat in kWh. C: stored after a week of
+charging; P: the same with pauses; D: charged and stored in the daily
+cycle.}\label{tab:matched}
+\footnotesize\input{tables/matched.tex}
+\end{table}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{figures/matched_fields.png}
+\caption{Total length $30$\,m: temperature after four hours of charging.}
+\end{figure}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{figures/matched.png}
+\caption{Total length $30$\,m: stored heat during the week.}
+\end{figure}
+
+In all three length groups and weekly plans the straight parallel pipes take up
+and store the most heat. A U or S pipe which turns at the side walls
+($\delta\le0.25$\,m) ties with them during charging, within $0.3\,\%$, but stores
+about $3\,\%$ less in the daily cycle. Layouts whose bends are further away from
+the walls leave a part of the storage little used and store up to $17\,\%$ less.
+In a grid refinement study the charged heat is $0.4$--$1.1\,\%$ lower than with
+eight cells across the pipe, and with four cells across the pipe the differences
+between each U or S layout and the straight pipes of the same length change by at
+most $0.2$ percentage points.
+
+\FloatBarrier
+\section{Position of the bends}\label{sec:corners}
+In Table~\ref{tab:corners} the bends of the U pipe and of the S pipes (same speed)
+are moved away from the side walls. With bends at the walls ($\delta=0.1$\,m) the
+series pipes store the same amount of heat as straight pipes after a week of
+charging. Moving the bends inwards keeps the soil at the right wall cooler, but
+the pipe is shorter and stores less heat: the U pipe stores $4$, $8$ and
+$13\,\%$ less for $\delta=1$, $1.5$ and $2$\,m than with bends at the wall.
+\begin{table}[htbp]
+\centering
+\caption{Corner distance $\delta$. C: stored heat after a week of charging; D:
+charged and stored heat in the daily cycle (kWh).}\label{tab:corners}
+\footnotesize\input{tables/corners.tex}
+\end{table}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{figures/corners.png}
+\caption{Soil temperature along the storage for four corner distances.}
+\end{figure}
+
+\FloatBarrier
+\section{Further layouts and weekly plans}\label{sec:week}
+Figures~\ref{fig:week1}--\ref{fig:legs} show layouts of unequal length with the
+corner distance $\delta=1.5$\,m, where the U and S pipes are shorter than the same
+number of straight pipes. The number of legs has a large effect: from one to five
+straight legs the heat stored after a week of charging rises by $32\,\%$, and in
+the daily cycle by $75\,\%$. Charging during two thirds of the time with waiting
+periods stores only $3$--$4\,\%$ less than charging during the whole week.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/charge.png}\\[4pt]
+\includegraphics[width=\textwidth]{figures/pauses.png}
+\caption{Stored heat during the week: continuous charging and charging with pauses
+($8$\,h charging, $4$\,h waiting).}
+\label{fig:week1}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/daily.png}\\[4pt]
+\includegraphics[width=\textwidth]{figures/blocks.png}
+\caption{Stored heat during the week: daily cycle (charging 8--16\,h, discharging
+18--24\,h) and three days of charging, two of waiting and two of discharging.}
+\end{figure}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{figures/legs.png}
+\caption{Effect of the number of legs and of the way in which they are connected.}
+\label{fig:legs}
+\end{figure}
+
+\FloatBarrier
+\section{Conclusion}
+At equal pipe length, diameter and pumping power no U or S layout is better than
+straight pipes connected in parallel. The pipe length has a much larger effect
+than the way of connecting the legs. These statements hold for the present
+two-dimensional model with flat pipe channels and without a velocity-dependent
+heat transfer coefficient at the pipe wall, which would favor fast series pipes
+more than the present model does.
+
+\runin{MATLAB code}
+The system matrices are assembled in \texttt{build\_system.m}, and the structures
+are defined in \texttt{straight\_pipes.m}, \texttt{u\_pipe.m}, \texttt{u\_pipes.m}
+and \texttt{s\_pipe.m}. The comparison is computed by
+\texttt{matched\_study.m}, \texttt{corner\_study.m} and \texttt{compare\_pipes.m},
+and the parameters are set in \texttt{pipe\_setup.m}. The code is
+available at
+\url{https://github.com/paulhonore/geothermal-storage-pipe-structures}.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
